@@ -28,7 +28,7 @@ class LocalDefaultRulesTest {
         val group = subscription.globalGroups.single()
         assertEquals(groups.single().key, group.key)
         assertEquals(text.groupName, group.name)
-        assertEquals(listOf(1, 2), group.rules.map { it.key })
+        assertEquals(listOf(1, 2, 3), group.rules.map { it.key })
         // Selector and type validation; an invalid selector would silently disable the group.
         assertTrue(group.valid)
         assertEquals(true, group.enable)
@@ -85,6 +85,7 @@ class LocalDefaultRulesTest {
             groupName = "Skip ads",
             groupDesc = "Tap skip or close-ad buttons in other apps",
             skipName = "Skip button",
+            skipIconName = "Skip icon",
             closeAdName = "Close ad",
         )
 }

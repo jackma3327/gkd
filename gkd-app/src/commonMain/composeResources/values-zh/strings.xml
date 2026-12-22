@@ -455,6 +455,7 @@
     <string name="local_rule_group_skip_ad">跳过广告</string>
     <string name="local_rule_group_skip_ad_desc">打开其他应用时自动点击跳过或关闭广告按钮</string>
     <string name="local_rule_skip_button">跳过按钮</string>
+    <string name="local_rule_skip_icon">跳过图标</string>
     <string name="loading_progress">加载中...</string>
     <string name="logs_export">导出日志</string>
     <string name="logs_share_file">分享日志文件</string>

@@ -20,6 +20,7 @@ data class SubscriptionDefaults(
                             groupName = getString(Res.string.local_rule_group_skip_ad),
                             groupDesc = getString(Res.string.local_rule_group_skip_ad_desc),
                             skipName = getString(Res.string.local_rule_skip_button),
+                            skipIconName = getString(Res.string.local_rule_skip_icon),
                             closeAdName = getString(Res.string.local_rule_close_ad),
                         ),
                     ),

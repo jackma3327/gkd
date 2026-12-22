@@ -5,6 +5,7 @@ data class LocalDefaultRuleText(
     val groupName: String,
     val groupDesc: String,
     val skipName: String,
+    val skipIconName: String,
     val closeAdName: String,
 )
 
@@ -56,6 +57,13 @@ object LocalDefaultRules {
                             name = text.closeAdName,
                             selector = "[text=\"关闭广告\"]",
                             actionMaximum = 2,
+                        ),
+                        // Icon-only skip buttons expose no text, only a content description.
+                        globalRule(
+                            key = 3,
+                            name = text.skipIconName,
+                            selector = "[desc^=\"跳过\"]",
+                            actionMaximum = 3,
                         ),
                     ),
                 apps = null,
