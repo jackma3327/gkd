@@ -66,10 +66,10 @@ object SubscriptionRepository {
                     throw e
                 }
             }
-            ensureLocalSubscription(defaults.localName)
+            ensureLocalSubscription(defaults)
         }
 
-    private suspend fun ensureLocalSubscription(initialName: String) =
+    private suspend fun ensureLocalSubscription(defaults: SubscriptionDefaults) =
         withContext(Dispatchers.IO) {
             updateMutex.withStateLock {
                 try {
@@ -84,6 +84,8 @@ object SubscriptionRepository {
                     val item =
                         SubsItem(
                             id = SubscriptionIds.LOCAL,
+                            // The built-in local rules are usable without importing anything.
+                            enable = true,
                             order = items.minByOrNull { it.order }?.order ?: 0,
                         )
                     if (files.readBytes(SubscriptionIds.LOCAL) != null) {
@@ -94,8 +96,9 @@ object SubscriptionRepository {
                             subscription =
                                 RawSubscription(
                                     id = SubscriptionIds.LOCAL,
-                                    name = initialName,
+                                    name = defaults.localName,
                                     version = 0,
+                                    globalGroups = defaults.localGlobalGroups,
                                 ),
                             newItem = item,
                             insertItem = true,
@@ -640,7 +643,17 @@ object SubscriptionRepository {
                         else -> null
                     }
                 if (initialName != null && files.readBytes(item.id) == null) {
-                    files.write(RawSubscription(item.id, initialName, 0))
+                    files.write(
+                        RawSubscription(
+                            id = item.id,
+                            name = initialName,
+                            version = 0,
+                            globalGroups =
+                                if (item.id == SubscriptionIds.LOCAL)
+                                    creationDefaults?.localGlobalGroups.orEmpty()
+                                else emptyList(),
+                        ),
+                    )
                 }
                 subscriptions[item.id] = load(item.id)
                 errors.remove(item.id)

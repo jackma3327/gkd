@@ -451,6 +451,10 @@
     <string name="list_not_member">Not in list</string>
     <string name="list_remove">Remove from list</string>
     <string name="list_view">View list</string>
+    <string name="local_rule_close_ad">Close ad</string>
+    <string name="local_rule_group_skip_ad">Skip ads</string>
+    <string name="local_rule_group_skip_ad_desc">Tap skip or close-ad buttons in other apps</string>
+    <string name="local_rule_skip_button">Skip button</string>
     <string name="loading_progress">Loading…</string>
     <string name="logs_export">Export logs</string>
     <string name="logs_share_file">Share log file</string>

@@ -23,23 +23,50 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_CACHE_ENCRYPTION_KEY }}
 
       - name: write gkd keystore
-        run: echo ${{ secrets.GKD_STORE_FILE_BASE64 }} | base64 --decode > ${{ github.workspace }}/gkd.jks
+        env:
+          GKD_STORE_FILE_BASE64: ${{ secrets.GKD_STORE_FILE_BASE64 }}
+          GKD_STORE_PASSWORD: ${{ secrets.GKD_STORE_PASSWORD }}
+          GKD_KEY_ALIAS: ${{ secrets.GKD_KEY_ALIAS }}
+          GKD_KEY_PASSWORD: ${{ secrets.GKD_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$GKD_STORE_FILE_BASE64" ]; then
+            # Forks without the signing secrets still build; the APK uses the debug signing config.
+            echo "GKD_STORE_FILE_BASE64 is not configured; signing with the debug config"
+            exit 0
+          fi
+          printf '%s' "$GKD_STORE_FILE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/gkd.jks"
+          {
+            printf 'GKD_STORE_FILE=%s\n' "$GITHUB_WORKSPACE/gkd.jks"
+            printf 'GKD_STORE_PASSWORD=%s\n' "$GKD_STORE_PASSWORD"
+            printf 'GKD_KEY_ALIAS=%s\n' "$GKD_KEY_ALIAS"
+            printf 'GKD_KEY_PASSWORD=%s\n' "$GKD_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: write play keystore
-        run: echo ${{ secrets.PLAY_STORE_FILE_BASE64 }} | base64 --decode > ${{ github.workspace }}/play.jks
+        env:
+          PLAY_STORE_FILE_BASE64: ${{ secrets.PLAY_STORE_FILE_BASE64 }}
+          PLAY_STORE_PASSWORD: ${{ secrets.PLAY_STORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$PLAY_STORE_FILE_BASE64" ]; then
+            echo "PLAY_STORE_FILE_BASE64 is not configured; using the gkd or debug signing config"
+            exit 0
+          fi
+          printf '%s' "$PLAY_STORE_FILE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/play.jks"
+          {
+            printf 'PLAY_STORE_FILE=%s\n' "$GITHUB_WORKSPACE/play.jks"
+            printf 'PLAY_STORE_PASSWORD=%s\n' "$PLAY_STORE_PASSWORD"
+            printf 'PLAY_KEY_ALIAS=%s\n' "$PLAY_KEY_ALIAS"
+            printf 'PLAY_KEY_PASSWORD=%s\n' "$PLAY_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - run: ./gradlew :gkd-android:assembleGkdRelease :gkd-android:bundlePlayRelease
         env:
           GKD_GITHUB_COOKIE: ${{ secrets.GKD_GITHUB_COOKIE }}
           GKD_SERVER_TOKEN: ${{ secrets.GKD_SERVER_TOKEN }}
-          GKD_STORE_FILE: ${{ github.workspace }}/gkd.jks
-          GKD_STORE_PASSWORD: ${{ secrets.GKD_STORE_PASSWORD }}
-          GKD_KEY_ALIAS: ${{ secrets.GKD_KEY_ALIAS }}
-          GKD_KEY_PASSWORD: ${{ secrets.GKD_KEY_PASSWORD }}
-          PLAY_STORE_FILE: ${{ github.workspace }}/play.jks
-          PLAY_STORE_PASSWORD: ${{ secrets.PLAY_STORE_PASSWORD }}
-          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
-          PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
 
       - uses: actions/upload-artifact@v7
         with:

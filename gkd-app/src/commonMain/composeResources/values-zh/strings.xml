@@ -451,6 +451,10 @@
     <string name="list_not_member">未加入名单</string>
     <string name="list_remove">从名单中移除</string>
     <string name="list_view">查看列表</string>
+    <string name="local_rule_close_ad">关闭广告</string>
+    <string name="local_rule_group_skip_ad">跳过广告</string>
+    <string name="local_rule_group_skip_ad_desc">打开其他应用时自动点击跳过或关闭广告按钮</string>
+    <string name="local_rule_skip_button">跳过按钮</string>
     <string name="loading_progress">加载中...</string>
     <string name="logs_export">导出日志</string>
     <string name="logs_share_file">分享日志文件</string>
